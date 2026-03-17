@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CreateAccountData } from '../types';
 import Input from './Input';
+import { validateAccountForm, AccountFormErrors } from '../utils/validators';
 
 interface AccountFormProps {
     onSubmit: (data: CreateAccountData) => void;
@@ -13,10 +14,6 @@ interface FormState {
     balance: string;
 }
 
-interface FormErrors {
-    name?: string;
-    balance?: string;
-}
 
 const AccountForm = ({ onSubmit, onCancel }: AccountFormProps) => {
     const [formData, setFormData] = useState<FormState>({
@@ -24,28 +21,18 @@ const AccountForm = ({ onSubmit, onCancel }: AccountFormProps) => {
         branch: '',
         balance: '0',
     });
-    const [errors, setErrors] = useState<FormErrors>({});
+    const [errors, setErrors] = useState<AccountFormErrors>({});
 
     const updateField = <K extends keyof FormState>(field: K, value: FormState[K]) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
         // Clear error when user starts typing
-        if (errors[field as keyof FormErrors]) {
+        if (errors[field as keyof AccountFormErrors]) {
             setErrors((prev) => ({ ...prev, [field]: undefined }));
         }
     };
 
     const validate = (): boolean => {
-        const newErrors: FormErrors = {};
-
-        if (!formData.name.trim()) {
-            newErrors.name = 'Customer name is required';
-        }
-
-        const balanceNum = parseFloat(formData.balance);
-        if (isNaN(balanceNum) || balanceNum < 0) {
-            newErrors.balance = 'Balance must be a positive number';
-        }
-
+        const newErrors = validateAccountForm(formData);
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
