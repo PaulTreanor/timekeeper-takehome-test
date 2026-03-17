@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import Input from './Input';
+
 interface TransactionFormProps {
     currentBalance: number;
     onDeposit: (amount: number) => void;
@@ -9,12 +12,37 @@ const TransactionForm = ({
     onDeposit,
     onWithdraw,
 }: TransactionFormProps) => {
+    const [amount, setAmount] = useState('');
+    const [error, setError] = useState<string>();
+
+    const validateAmount = (): number | null => {
+        const num = parseFloat(amount);
+        if (!amount || isNaN(num) || num <= 0) {
+            setError('Please enter a valid amount');
+            return null;
+        }
+        setError(undefined);
+        return num;
+    };
+
     const handleDeposit = () => {
-        onDeposit(0);
+        const num = validateAmount();
+        if (num === null) return;
+        onDeposit(num);
+        setAmount('');
     };
 
     const handleWithdraw = () => {
-        onWithdraw(0);
+        const num = validateAmount();
+        if (num === null) return;
+
+        if (num > currentBalance) {
+            setError('Insufficient funds');
+            return;
+        }
+
+        onWithdraw(num);
+        setAmount('');
     };
 
     return (
@@ -26,22 +54,20 @@ const TransactionForm = ({
             </p>
 
             <div className="space-y-3">
-                <div>
-                    <label
-                        htmlFor="amount"
-                        className="block text-sm font-medium mb-1"
-                    >
-                        Amount
-                    </label>
-                    <input
-                        type="number"
-                        id="amount"
-                        min="0.01"
-                        step="0.01"
-                        placeholder="0.00"
-                        className="w-full border rounded p-2"
-                    />
-                </div>
+                <Input
+                    label="Amount"
+                    type="number"
+                    id="amount"
+                    min="0.01"
+                    step="1"
+                    placeholder="0.00"
+                    value={amount}
+                    onChange={(e) => {
+                        setAmount(e.target.value);
+                        setError(undefined);
+                    }}
+                    error={error}
+                />
 
                 <div className="flex gap-2">
                     <button

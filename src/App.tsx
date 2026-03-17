@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Account, CreateAccountData } from './types';
-import { getAccounts, createAccount } from './api/accounts';
+import { getAccounts, createAccount, updateAccount } from './api/accounts';
 import AccountList from './components/AccountList';
 import AccountDetails from './components/AccountDetails';
 import AccountForm from './components/AccountForm';
@@ -45,12 +45,35 @@ const App = () => {
         }
     };
 
-    const handleDeposit = (amount: number) => {
-        console.log('Deposit:', amount);
+    const handleDeposit = async (amount: number) => {
+        if (!selectedAccount) return;
+
+        try {
+            // Spread full object - json-server PUT replaces entire resource
+            const updated = await updateAccount(selectedAccount.id, {
+                ...selectedAccount,
+                balance: selectedAccount.balance + amount,
+            });
+            setSelectedAccount(updated);
+            await fetchAccounts();
+        } catch (err) {
+            console.error('Failed to deposit:', err);
+        }
     };
 
-    const handleWithdraw = (amount: number) => {
-        console.log('Withdraw:', amount);
+    const handleWithdraw = async (amount: number) => {
+        if (!selectedAccount) return;
+
+        try {
+            const updated = await updateAccount(selectedAccount.id, {
+                ...selectedAccount,
+                balance: selectedAccount.balance - amount,
+            });
+            setSelectedAccount(updated);
+            await fetchAccounts();
+        } catch (err) {
+            console.error('Failed to withdraw:', err);
+        }
     };
 
     return (
