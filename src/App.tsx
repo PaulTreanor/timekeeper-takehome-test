@@ -1,22 +1,38 @@
+import { useState, useEffect } from 'react';
 import type { Account } from './types';
+import { getAccounts } from './api/accounts';
 import AccountList from './components/AccountList';
 import AccountDetails from './components/AccountDetails';
 import AccountForm from './components/AccountForm';
 import TransactionForm from './components/TransactionForm';
 
-const SAMPLE_ACCOUNTS: Account[] = [
-    { id: 1, name: 'John Doe', branch: 'Downtown', balance: 1000 },
-    { id: 2, name: 'Alice Smith', branch: 'Uptown', balance: 5000 },
-    { id: 3, name: 'Bob Johnson', balance: 2500 },
-];
-
 const App = () => {
-    const accounts: Account[] = SAMPLE_ACCOUNTS;
-    const selectedAccount: Account | null = SAMPLE_ACCOUNTS[0];
-    const showCreateForm = false;
+    const [accounts, setAccounts] = useState<Account[]>([]);
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
+    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const fetchAccounts = async () => {
+            try {
+                setError(null);
+                const data = await getAccounts();
+                setAccounts(data);
+            } catch (err) {
+                setError('Failed to load accounts');
+                console.error(err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchAccounts();
+    }, []);
 
     const handleSelectAccount = (account: Account) => {
-        console.log('Selected account:', account);
+        setSelectedAccount(account);
+        setShowCreateForm(false);
     };
 
     const handleCreateAccount = (data: {
@@ -48,11 +64,17 @@ const App = () => {
 
             <main className="flex">
                 <aside className="w-64 bg-white border-r min-h-[calc(100vh-73px)] p-4">
-                    <AccountList
-                        accounts={accounts}
-                        selectedAccountId={selectedAccount?.id}
-                        onSelectAccount={handleSelectAccount}
-                    />
+                    {loading ? (
+                        <p className="text-gray-500">Loading...</p>
+                    ) : error ? (
+                        <p className="text-red-500">{error}</p>
+                    ) : (
+                        <AccountList
+                            accounts={accounts}
+                            selectedAccountId={selectedAccount?.id}
+                            onSelectAccount={handleSelectAccount}
+                        />
+                    )}
                 </aside>
 
                 <section className="flex-1 p-6">
