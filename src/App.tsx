@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import toast, { Toaster } from 'react-hot-toast';
 import type { Account, CreateAccountData } from './types';
 import { getAccounts, createAccount, updateAccount } from './api/accounts';
 import AccountList from './components/AccountList';
@@ -40,8 +41,10 @@ const App = () => {
             await createAccount(data);
             await fetchAccounts();
             setShowCreateForm(false);
+            toast.success('Account created');
         } catch (err) {
             console.error('Failed to create account:', err);
+            toast.error('Failed to create account');
         }
     };
 
@@ -56,8 +59,10 @@ const App = () => {
             });
             setSelectedAccount(updated);
             await fetchAccounts();
+            toast.success(`Deposited £${amount}`);
         } catch (err) {
             console.error('Failed to deposit:', err);
+            toast.error('Failed to deposit');
         }
     };
 
@@ -71,13 +76,16 @@ const App = () => {
             });
             setSelectedAccount(updated);
             await fetchAccounts();
+            toast.success(`Withdrew £${amount}`);
         } catch (err) {
             console.error('Failed to withdraw:', err);
+            toast.error('Failed to withdraw');
         }
     };
 
     return (
         <div className="min-h-screen bg-gray-50">
+            <Toaster position="top-right" />
             <header className="bg-white border-b px-6 py-4">
                 <div className="flex justify-between items-center">
                     <h1 className="text-xl font-bold">TimeKeeper Bank</h1>
