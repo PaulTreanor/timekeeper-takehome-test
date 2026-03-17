@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import type { Account } from './types';
-import { getAccounts } from './api/accounts';
+import type { Account, CreateAccountData } from './types';
+import { getAccounts, createAccount } from './api/accounts';
 import AccountList from './components/AccountList';
 import AccountDetails from './components/AccountDetails';
 import AccountForm from './components/AccountForm';
@@ -13,20 +13,20 @@ const App = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const fetchAccounts = async () => {
-            try {
-                setError(null);
-                const data = await getAccounts();
-                setAccounts(data);
-            } catch (err) {
-                setError('Failed to load accounts');
-                console.error(err);
-            } finally {
-                setLoading(false);
-            }
-        };
+    const fetchAccounts = async () => {
+        try {
+            setError(null);
+            const data = await getAccounts();
+            setAccounts(data);
+        } catch (err) {
+            setError('Failed to load accounts');
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchAccounts();
     }, []);
 
@@ -35,12 +35,14 @@ const App = () => {
         setShowCreateForm(false);
     };
 
-    const handleCreateAccount = (data: {
-        name: string;
-        branch?: string;
-        balance: number;
-    }) => {
-        console.log('Create account:', data);
+    const handleCreateAccount = async (data: CreateAccountData) => {
+        try {
+            await createAccount(data);
+            await fetchAccounts();
+            setShowCreateForm(false);
+        } catch (err) {
+            console.error('Failed to create account:', err);
+        }
     };
 
     const handleDeposit = (amount: number) => {
@@ -56,7 +58,10 @@ const App = () => {
             <header className="bg-white border-b px-6 py-4">
                 <div className="flex justify-between items-center">
                     <h1 className="text-xl font-bold">TimeKeeper Bank</h1>
-                    <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                    <button
+                        onClick={() => setShowCreateForm(true)}
+                        className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+                    >
                         + New Account
                     </button>
                 </div>
@@ -81,7 +86,7 @@ const App = () => {
                     {showCreateForm ? (
                         <AccountForm
                             onSubmit={handleCreateAccount}
-                            onCancel={() => {}}
+                            onCancel={() => setShowCreateForm(false)}
                         />
                     ) : (
                         <div className="space-y-6">
