@@ -42,8 +42,7 @@ const App = () => {
             await fetchAccounts();
             setShowCreateForm(false);
             toast.success('Account created');
-        } catch (err) {
-            console.error('Failed to create account:', err);
+        } catch {
             toast.error('Failed to create account');
         }
     };
@@ -60,8 +59,7 @@ const App = () => {
             setSelectedAccount(updated);
             await fetchAccounts();
             toast.success(`Deposited £${amount}`);
-        } catch (err) {
-            console.error('Failed to deposit:', err);
+        } catch {
             toast.error('Failed to deposit');
         }
     };
@@ -77,8 +75,7 @@ const App = () => {
             setSelectedAccount(updated);
             await fetchAccounts();
             toast.success(`Withdrew £${amount}`);
-        } catch (err) {
-            console.error('Failed to withdraw:', err);
+        } catch {
             toast.error('Failed to withdraw');
         }
     };
